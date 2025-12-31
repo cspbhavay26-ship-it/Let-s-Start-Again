@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admiration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Lora:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --text-main: rgba(255, 255, 255, 0.85);
+            --text-dim: rgba(255, 255, 255, 0.35);
+            --accent: rgba(212, 189, 172, 0.5);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            background: radial-gradient(circle at center, #111116 0%, #0a0a0c 100%);
+            color: var(--text-main);
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        #start-prompt {
+            position: absolute;
+            font-family: 'Lora', serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.3rem;
+            color: var(--text-dim);
+            transition: opacity 2s ease;
+            text-transform: uppercase;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+            padding: 40px;
+            opacity: 0;
+            transition: opacity 4s ease;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        .static-text {
+            font-size: 1.1rem;
+            font-weight: 400;
+            line-height: 2.2;
+            letter-spacing: 0.08rem;
+            color: var(--text-dim);
+        }
+
+        #dynamic-phrase {
+            display: block;
+            font-size: 1.4rem;
+            font-style: italic;
+            min-height: 1.6rem;
+            margin: 1.5rem 0;
+            color: var(--text-main);
+            opacity: 0;
+        }
+
+        #new-year {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.5rem;
+            color: var(--accent);
+            opacity: 0;
+            transition: opacity 6s ease;
+            text-transform: uppercase;
+            font-style: italic;
+        }
+
+        #audio-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-family: 'Lora', serif;
+            font-size: 0.6rem;
+            letter-spacing: 0.1rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 2s ease;
+            z-index: 10;
+        }
+
+        @keyframes breathe {
+            0% { opacity: 0; transform: translateY(5px); filter: blur(2px); }
+            30% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            70% { opacity: 1; transform: translateY(0); filter: blur(0); }
+            100% { opacity: 0; transform: translateY(-5px); filter: blur(2px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="start-prompt">Touch to begin</div>
+
+    <div class="container" id="main-content">
+        <div class="static-text">I don’t know if anyone ever told you this,</div>
+        <div class="static-text">but the way you</div>
+        <span id="dynamic-phrase"></span>
+        <div class="static-text">is something I’ve always admired.</div>
+    </div>
+
+    <div id="new-year">Happy New Year</div>
+
+    <button id="audio-control" onclick="toggleAudio(event)">MUTE</button>
+
+    <audio id="bg-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-serene-view-443.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const phrases = [
+            "make people feel comfortable without even trying",
+            "have a way of making moments feel lighter",
+            "choose calm when things could easily turn chaotic",
+            "know exactly when to joke and when to just listen",
+            "care deeply, but never loudly"
+        ];
+
+        let phraseIndex = 0;
+        const phraseElement = document.getElementById('dynamic-phrase');
+        const mainContent = document.getElementById('main-content');
+        const startPrompt = document.getElementById('start-prompt');
+        const audio = document.getElementById('bg-music');
+        const audioBtn = document.getElementById('audio-control');
+        const newYear = document.getElementById('new-year');
+
+        document.body.addEventListener('click', startExperience, { once: true });
+
+        function startExperience() {
+            startPrompt.style.opacity = '0';
+            setTimeout(() => {
+                mainContent.style.opacity = '1';
+                audioBtn.style.opacity = '1';
+            }, 1000);
+
+            audio.volume = 0.4;
+            audio.play().catch(e => console.log("Audio play blocked"));
+            
+            setTimeout(cyclePhrases, 2000);
+        }
+
+        function cyclePhrases() {
+            if (phraseIndex < phrases.length) {
+                phraseElement.textContent = phrases[phraseIndex];
+                phraseElement.style.animation = "none";
+                void phraseElement.offsetWidth; // Trigger reflow
+                phraseElement.style.animation = "breathe 7s forwards";
+                
+                setTimeout(() => {
+                    phraseIndex++;
+                    if (phraseIndex < phrases.length) {
+                        cyclePhrases();
+                    } else {
+                        endExperience();
+                    }
+                }, 7000);
+            }
+        }
+
+        function endExperience() {
+            setTimeout(() => {
+                mainContent.style.opacity = '0';
+                
+                setTimeout(() => {
+                    newYear.style.opacity = '1';
+                    fadeOutAudio();
+                }, 4000);
+            }, 2000);
+        }
+
+        function fadeOutAudio() {
+            const fadeInterval = setInterval(() => {
+                if (audio.volume > 0.02) {
+                    audio.volume -= 0.02;
+                } else {
+                    audio.pause();
+                    clearInterval(fadeInterval);
+                    audioBtn.style.opacity = '0';
+                }
+            }, 300);
+        }
+
+        function toggleAudio(e) {
+            e.stopPropagation();
+            if (audio.muted) {
+                audio.muted = false;
+                audioBtn.textContent = "MUTE";
+            } else {
+                audio.muted = true;
+                audioBtn.textContent = "UNMUTE";
+            }
+        }
+    </script>
+</body>
+</html>
